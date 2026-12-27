@@ -141,7 +141,7 @@
 
   /* ---------- Yan panel: "Yeni oyun" ve "İpucu" sekmeleri ---------- */
 
-  // İpucu sekmesi ilk ipucuyla eklenir ve oyun bitene kadar kalır; oyun bitince yerini sonuç alır.
+  // İpucu sekmesi hep durur: açık ipucu yoksa ipucu istemeye davet eder, oyun bitince sonucu gösterir.
   // describe() her çizimde yeniden çağrılır; böylece dil değişince metin de çevrilir.
   var message = null, tab = 'new';
 
@@ -150,9 +150,6 @@
   }
 
   function renderPanel() {
-    var hasSide = !!game && (game.hints > 0 || game.done);
-    if (!hasSide) tab = 'new';
-    $('tabSide').hidden = !hasSide;
     $('tabSide').textContent = t(game && game.done ? 'result' : 'hint');
     $('tabNew').setAttribute('aria-selected', tab === 'new');
     $('tabSide').setAttribute('aria-selected', tab === 'side');

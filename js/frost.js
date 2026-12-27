@@ -25,7 +25,7 @@
     }
     for (x = between(16, 70); x < w - 14; x += between(55, 150)) {
       var size = between(6, 13);
-      drops.push([x, size, 6 + rand() * rand() * 30]);
+      drops.push([x, size, 6 + rand() * rand() * 20]);
       if (rand() < .35) drops.push([x + size + between(1, 4), between(4, 6), between(4, 10)]);
     }
     drops = drops.filter(function (d) { return d[0] + d[1] < w - 6; });
