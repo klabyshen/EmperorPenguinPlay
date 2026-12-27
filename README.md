@@ -29,11 +29,11 @@ Plain HTML, CSS and JavaScript, with no dependencies.
 | `js/rules.js` | Game rules |
 | `js/solver.js` | Solution search, and a logic solver that sets difficulty and finds hints |
 | `js/generator.js` | Puzzle generation |
-| `js/puzzles.js` | Runs the generator in a Web Worker and prepares the next puzzle in advance |
-| `js/game.js` | Game state and undo history |
-| `js/hints.js`, `js/i18n.js` | Hint explanations and all interface text in both languages |
+| `js/puzzle-loader.js` | Runs the generator in a Web Worker and prepares the next puzzle in advance |
+| `js/game-state.js` | Game state and undo history |
+| `js/hints.js`, `js/translations.js` | Hint explanations and all interface text in both languages |
 | `js/storage.js` | Settings, statistics and the current game, kept in the browser |
-| `js/ui.js`, `js/frost.js` | Drawing and input, and the ice around the panels |
+| `js/interface.js`, `js/ice-frame.js` | Drawing and input, and the ice around the panels |
 
 ## Türkçe
 

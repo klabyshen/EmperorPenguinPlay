@@ -40,7 +40,7 @@ h1, h2, h3, p { margin: 0; }
 .flip { transform: scaleX(-1); }
 .head { transform: rotate(var(--look, 0deg)); transform-origin: 30px 19px; }
 
-/* Donmuş çerçeve: çizimi js/frost.js üretir, kutunun biraz dışına taşar. */
+/* Donmuş çerçeve: çizimi js/ice-frame.js üretir, kutunun biraz dışına taşar. */
 .ice-frame { position: relative; }
 .ice-frame > .frost { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; overflow: visible; pointer-events: none; z-index: 2; }
 .ring { stroke: #6fb0d0; stroke-width: .8; stroke-linejoin: round; }

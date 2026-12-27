@@ -2,7 +2,7 @@
  * Oyun kuralları.
  *
  * Motor modülleri (rules, solver, generator, game, i18n, hints) EPP.defs altında fonksiyon olarak tutulur.
- * Böylece puzzles.js ve tests.html bu fonksiyonların kaynağından Web Worker kurabilir;
+ * Böylece puzzle-loader.js ve tests.html bu fonksiyonların kaynağından Web Worker kurabilir;
  * dosya diskten (file://) açıldığında worker için ayrı dosya yüklemek mümkün değildir.
  */
 var EPP = window.EPP || {};

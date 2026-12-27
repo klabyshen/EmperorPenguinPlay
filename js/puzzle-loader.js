@@ -2,7 +2,7 @@
 (function (EPP) {
   'use strict';
 
-  // Sıra, i18n.js'teki renk adlarıyla aynıdır.
+  // Sıra, translations.js'teki renk adlarıyla aynıdır.
   var COLORS = ['#82b1f1', '#f8ac66', '#8ccf95', '#ee7a74', '#b498ea', '#f6e272', '#66d0d2', '#f8b4da', '#b48d6c', '#c4ccd6', '#5673b8', '#a7a94c'];
 
   function rgb(hex) {
