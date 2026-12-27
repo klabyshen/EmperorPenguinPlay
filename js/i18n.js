@@ -18,8 +18,10 @@ EPP.defs.i18n = function (EPP) {
       metaDescription: 'Her satıra, sütuna ve renkli buz bölgesine bir imparator penguen yerleştirilen mantık bulmacası.',
       openHelp: 'Nasıl oynanır', openStats: 'İstatistik', openSettings: 'Ayarlar', language: 'Dil',
       game: 'Oyun', board: 'Oyun tahtası', time: 'Süre', loading: 'Buz hazırlanıyor…',
+      result: 'Sonuç', askHint: 'İpucu iste', idleTitle: 'Takıldınız mı?', idleText: 'İsterseniz sıradaki mantıklı adımı göstereyim.',
+      panel: 'Oyun paneli',
       undo: 'Geri al', redo: 'Yinele', clear: 'Temizle', hint: 'İpucu', close: 'Kapat', ok: 'Tamam', cancel: 'Vazgeç',
-      size: 'Tahta boyutu', level: 'Zorluk', newGame: 'Yeni oyun', oneMore: 'Bir bulmaca daha',
+      size: 'Tahta boyutu (N×N)', level: 'Zorluk', newGame: 'Yeni oyun', oneMore: 'Bir bulmaca daha',
       level1: 'Kolay', level2: 'Orta', level3: 'Zor',
       levelNote1: 'Tek kalan kareler ve doğrudan elemelerle çözülür.',
       levelNote2: 'Kareleri ve bölgeleri ikişer ikişer karşılaştırmak gerekir.',
@@ -30,6 +32,7 @@ EPP.defs.i18n = function (EPP) {
       helpRule1: 'Her satırda, her sütunda ve her renkli bölgede tam bir penguen olsun.',
       helpRule2: 'Hiçbir penguen bir diğerine değmesin, çaprazdan bile.',
       helpUnique: 'Her bulmacanın tek çözümü vardır ve tahmin etmeden, mantıkla bulunur.',
+      helpHints: 'Takılırsanız imparatordan ipucu alabilirsiniz, ama ipucu kullanılan oyun istatistiğe kaydedilmez.',
       controls: 'Kontroller',
       ctlTap: 'Dokun / tıkla', ctlTapText: 'X, sonra penguen, sonra boş',
       ctlDrag: 'Sürükle', ctlDragText: 'Birden çok kareye X koy ya da X’leri sil',
@@ -37,7 +40,7 @@ EPP.defs.i18n = function (EPP) {
       ctlKeys: 'Klavye', ctlKeysText: 'Oklar gezinir, Boşluk değiştirir, X işaretler, P penguen koyar, Ctrl+Z geri alır',
 
       colSize: 'Boyut', colSolved: 'Çözülen', colBest: 'En iyi', colAverage: 'Ortalama',
-      statsNote: 'İpucu alınan oyunlar en iyi süreye sayılmaz.', resetStats: 'İstatistiği sıfırla',
+      statsNote: 'İpucu kullanılan oyunlar istatistiğe kaydedilmez.', resetStats: 'İstatistiği sıfırla',
       resetTitle: 'İstatistik silinsin mi?', resetText: 'Tüm çözüm sayıları ve en iyi süreler kalıcı olarak silinir.', reset: 'Sıfırla',
 
       showErrors: 'Hataları göster', showErrorsNote: 'Kural bozan penguenler kırmızı olur',
@@ -49,6 +52,7 @@ EPP.defs.i18n = function (EPP) {
       winTitle: 'Bütün penguenler yerleşti!',
       winText: '{size} {level} bulmacayı {time} sürede çözdünüz.',
       winBest: ' Yeni en iyi süreniz!', winCompare: ' En iyi süreniz {best}.',
+      winHinted: ' İpucu kullandığınız için istatistiğe kaydedilmedi.',
 
       cell: 'Satır {row}, sütun {col}, {color} bölge, {state}',
       stateEmpty: 'boş', stateCross: 'X', statePenguin: 'penguen', stateBad: ', kural bozuyor',
@@ -63,7 +67,7 @@ EPP.defs.i18n = function (EPP) {
       hintWrongCross: function (p) { return p.many ? 'İşaretli karelerde X olmamalı.' : 'İşaretli karede X olmamalı.'; },
       hintSingleTitle: 'Tek kare kaldı',
       hintSingle: '{units} penguen gelebilecek tek kare burası.',
-      hintGroupTitle: function (p) { return ['Sıkışan penguen', 'İkili grup', 'Üçlü grup', 'Dörtlü grup', 'Beşli grup'][p.k - 1]; },
+      hintGroupTitle: function (p) { return ['Sıkışan penguen', 'İkili grup', 'Üçlü grup', 'Dörtlü grup', 'Beşli grup', 'Altılı grup'][p.k - 1]; },
       hintGroup: function (p) {
         return p.units + ' boş kalan karelerin hepsi ' + p.targets + '. ' +
           (p.k === 1 ? 'Oranın pengueni buradan geleceği için' : 'Bu ' + p.k + ' penguen oraları dolduracağı için') +
@@ -78,15 +82,17 @@ EPP.defs.i18n = function (EPP) {
             .concat(p.units + ' hiç yer kalmaz').join(', ') + '. Demek ki orada penguen olamaz.';
       },
       doFix: 'Düzelt', doPlace: 'Pengueni koy', doCross: 'X koy',
-      colors: ['Mavi', 'Turuncu', 'Yeşil', 'Kırmızı', 'Mor', 'Sarı', 'Turkuaz', 'Pembe', 'Kahverengi', 'Gri']
+      colors: ['Mavi', 'Turuncu', 'Yeşil', 'Kırmızı', 'Mor', 'Sarı', 'Turkuaz', 'Pembe', 'Kahverengi', 'Gri', 'Lacivert', 'Zeytin yeşili']
     },
 
     en: {
       metaDescription: 'A logic puzzle: place one emperor penguin in every row, column and coloured ice region.',
       openHelp: 'How to play', openStats: 'Statistics', openSettings: 'Settings', language: 'Language',
       game: 'Game', board: 'Game board', time: 'Time', loading: 'Preparing the ice…',
+      result: 'Result', askHint: 'Ask for a hint', idleTitle: 'Stuck?', idleText: 'I can show you the next logical step.',
+      panel: 'Game panel',
       undo: 'Undo', redo: 'Redo', clear: 'Clear', hint: 'Hint', close: 'Close', ok: 'OK', cancel: 'Cancel',
-      size: 'Board size', level: 'Difficulty', newGame: 'New game', oneMore: 'One more puzzle',
+      size: 'Board size (N×N)', level: 'Difficulty', newGame: 'New game', oneMore: 'One more puzzle',
       level1: 'Easy', level2: 'Medium', level3: 'Hard',
       levelNote1: 'Solved with last remaining squares and direct eliminations.',
       levelNote2: 'You need to compare squares and regions in pairs.',
@@ -99,6 +105,7 @@ EPP.defs.i18n = function (EPP) {
       helpRule1: 'Every row, every column and every coloured region has exactly one penguin.',
       helpRule2: 'No penguin touches another, not even diagonally.',
       helpUnique: 'Every puzzle has a single solution that you can reach with logic, without guessing.',
+      helpHints: 'If you get stuck, the emperor can give you a hint, but games solved with hints are not saved to your statistics.',
       controls: 'Controls',
       ctlTap: 'Tap / click', ctlTapText: 'X, then penguin, then empty',
       ctlDrag: 'Drag', ctlDragText: 'Mark several squares with X, or erase them',
@@ -106,7 +113,7 @@ EPP.defs.i18n = function (EPP) {
       ctlKeys: 'Keyboard', ctlKeysText: 'Arrows move, Space cycles, X marks, P places a penguin, Ctrl+Z undoes',
 
       colSize: 'Size', colSolved: 'Solved', colBest: 'Best', colAverage: 'Average',
-      statsNote: 'Games solved with hints do not count towards best times.', resetStats: 'Reset statistics',
+      statsNote: 'Games solved with hints are not saved here.', resetStats: 'Reset statistics',
       resetTitle: 'Delete statistics?', resetText: 'All solve counts and best times will be permanently deleted.', reset: 'Reset',
 
       showErrors: 'Show mistakes', showErrorsNote: 'Penguins that break a rule turn red',
@@ -118,6 +125,7 @@ EPP.defs.i18n = function (EPP) {
       winTitle: 'Every penguin has a home!',
       winText: 'You solved the {size} {level} puzzle in {time}.',
       winBest: ' That is your new best time!', winCompare: ' Your best time is {best}.',
+      winHinted: ' You used a hint, so it was not saved to your statistics.',
 
       cell: 'Row {row}, column {col}, {color} region, {state}',
       stateEmpty: 'empty', stateCross: 'X', statePenguin: 'penguin', stateBad: ', breaks a rule',
@@ -132,7 +140,7 @@ EPP.defs.i18n = function (EPP) {
       hintWrongCross: function (p) { return p.many ? 'The highlighted squares should not have an X.' : 'The highlighted square should not have an X.'; },
       hintSingleTitle: 'One square left',
       hintSingle: 'This is the only square left for a penguin {units}.',
-      hintGroupTitle: function (p) { return ['A cornered penguin', 'A group of two', 'A group of three', 'A group of four', 'A group of five'][p.k - 1]; },
+      hintGroupTitle: function (p) { return ['A cornered penguin', 'A group of two', 'A group of three', 'A group of four', 'A group of five', 'A group of six'][p.k - 1]; },
       hintGroup: function (p) {
         return 'All the open squares ' + p.units + ' are ' + p.targets + '. ' +
           (p.k === 1 ? 'That penguin has to stand there' : 'Those ' + p.k + ' penguins will fill them') +
@@ -147,7 +155,7 @@ EPP.defs.i18n = function (EPP) {
             .concat('there is no room at all ' + p.units).join(', ') + '. So no penguin can stand there.';
       },
       doFix: 'Fix it', doPlace: 'Place penguin', doCross: 'Place X',
-      colors: ['Blue', 'Orange', 'Green', 'Red', 'Purple', 'Yellow', 'Turquoise', 'Pink', 'Brown', 'Gray']
+      colors: ['Blue', 'Orange', 'Green', 'Red', 'Purple', 'Yellow', 'Turquoise', 'Pink', 'Brown', 'Gray', 'Navy', 'Olive']
     }
   };
 

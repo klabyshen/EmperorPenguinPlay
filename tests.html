@@ -147,13 +147,13 @@
     localStorage.setItem('emperorpenguinplay.test.settings', '{"size":99,"level":"x"}');
     eq([EPP.Storage.loadSettings().size, EPP.Storage.loadSettings().level], [8, 1]);
   });
-  test('istatistik: ipuçlu oyun en iyi süreye girmez, boyut ve zorluk ayrı tutulur', function () {
+  test('istatistik: ipuçlu oyun hiç kaydedilmez, boyut ve zorluk ayrı tutulur', function () {
     EPP.Storage.resetStats();
     ok(EPP.Storage.recordWin(6, 3, 5000, 0).isBest);
-    ok(!EPP.Storage.recordWin(6, 3, 1000, 1).isBest);
+    eq(EPP.Storage.recordWin(6, 3, 1000, 1), null);
     ok(!EPP.Storage.recordWin(6, 3, 9000, 0).isBest);
     ok(EPP.Storage.recordWin(10, 1, 7000, 0).isBest);
-    eq(EPP.Storage.loadStats(), { '6-3': { solved: 3, totalMs: 15000, best: 5000 }, '10-1': { solved: 1, totalMs: 7000, best: 7000 } });
+    eq(EPP.Storage.loadStats(), { '6-3': { solved: 2, totalMs: 14000, best: 5000 }, '10-1': { solved: 1, totalMs: 7000, best: 7000 } });
   });
   ['game', 'settings', 'stats'].forEach(function (k) { localStorage.removeItem('emperorpenguinplay.test.' + k); });
 
@@ -223,8 +223,8 @@
   }
 
   var count = Number(new URLSearchParams(location.search).get('adet')) || 40;
-  var jobs = [], results = [], CHUNK = 8; // küçük parçalar worker yükünü dengeler
-  for (var n = 10; n >= 6; n--) for (var l = 3; l >= 1; l--) for (var from = 1; from <= count; from += CHUNK) jobs.push([n, l, from, Math.min(CHUNK, count - from + 1)]);
+  var jobs = [], results = [], CHUNK = 5; // küçük parçalar worker yükünü dengeler
+  for (var n = 12; n >= 6; n--) for (var l = 3; l >= 1; l--) for (var from = 1; from <= count; from += CHUNK) jobs.push([n, l, from, Math.min(CHUNK, count - from + 1)]);
   var total = jobs.length;
 
   (function () {
@@ -248,7 +248,7 @@
     results.push(r);
     document.getElementById('out').textContent = 'Çalışıyor… ' + results.length + '/' + total;
     if (results.length < total) return;
-    for (var n = 6; n <= 10; n++) for (var l = 1; l <= 3; l++) report(n, l);
+    for (var n = 6; n <= 12; n++) for (var l = 1; l <= 3; l++) report(n, l);
     document.getElementById('out').textContent = lines.join('\n') + '\n\n' + passed + ' geçti, ' + failed + ' kaldı.';
     document.title = failed ? 'KALDI' : 'GEÇTİ';
   }

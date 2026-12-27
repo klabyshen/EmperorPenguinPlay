@@ -17,7 +17,7 @@
   function loadSettings() {
     var s = read('settings') || {}, out = {};
     for (var k in DEFAULTS) out[k] = typeof s[k] === typeof DEFAULTS[k] ? s[k] : DEFAULTS[k];
-    if (!(out.size >= 6 && out.size <= 10)) out.size = DEFAULTS.size;
+    if (!(out.size >= 6 && out.size <= 12)) out.size = DEFAULTS.size;
     if (!(out.level >= 1 && out.level <= 3)) out.level = DEFAULTS.level;
     if (['auto', 'light', 'dark'].indexOf(out.theme) < 0) out.theme = DEFAULTS.theme;
     if (['tr', 'en'].indexOf(out.lang) < 0) out.lang = '';
@@ -26,7 +26,7 @@
 
   function isValidGame(g) {
     var p = g && g.puzzle;
-    if (!p || !(p.n >= 6 && p.n <= 10) || !(p.level >= 1 && p.level <= 3)) return false;
+    if (!p || !(p.n >= 6 && p.n <= 12) || !(p.level >= 1 && p.level <= 3)) return false;
     var N = p.n * p.n;
     return Array.isArray(p.regions) && p.regions.length === N &&
       p.regions.every(function (r) { return r >= 0 && r < p.n; }) &&
@@ -46,11 +46,12 @@
     return s && typeof s === 'object' ? s : {};
   }
 
-  // İpucu alınan oyun çözülene sayılır ama en iyi süreye girmez.
+  // İpucu kullanılan oyun istatistiğe hiç girmez; null döner.
   function recordWin(n, level, ms, hints) {
+    if (hints) return null;
     var all = loadStats(), key = n + '-' + level;
     var e = all[key] || { solved: 0, totalMs: 0, best: null };
-    var isBest = !hints && (e.best === null || ms < e.best);
+    var isBest = e.best === null || ms < e.best;
     all[key] = { solved: e.solved + 1, totalMs: e.totalMs + ms, best: isBest ? ms : e.best };
     write('stats', all);
     return { isBest: isBest, best: all[key].best, first: e.best === null };

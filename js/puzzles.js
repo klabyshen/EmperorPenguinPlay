@@ -3,7 +3,7 @@
   'use strict';
 
   // Sıra, i18n.js'teki renk adlarıyla aynıdır.
-  var COLORS = ['#82b1f1', '#f8ac66', '#8ccf95', '#ee7a74', '#b498ea', '#f6e272', '#66d0d2', '#f8b4da', '#b48d6c', '#c4ccd6'];
+  var COLORS = ['#82b1f1', '#f8ac66', '#8ccf95', '#ee7a74', '#b498ea', '#f6e272', '#66d0d2', '#f8b4da', '#b48d6c', '#c4ccd6', '#5673b8', '#a7a94c'];
 
   function rgb(hex) {
     return [1, 3, 5].map(function (i) { return parseInt(hex.substr(i, 2), 16); });
@@ -20,8 +20,10 @@
       EPP.Generator.neighbors(n, c).forEach(function (x) { if (regions[x] > g) pairs[g + ',' + regions[x]] = [g, regions[x]]; });
     });
     pairs = Object.keys(pairs).map(function (k) { return pairs[k]; });
+    // Son iki renk yalnız 11 ve 12 bölgeli tahtalarda gerekir.
+    var pool = COLORS.slice(0, Math.max(10, n)).map(function (_, i) { return i; });
     for (var t = 0; t < 80; t++) {
-      var cand = EPP.Generator.shuffle(COLORS.map(function (_, i) { return i; }), Math.random).slice(0, n);
+      var cand = EPP.Generator.shuffle(pool.slice(), Math.random).slice(0, n);
       var score = Math.min.apply(null, pairs.map(function (p) { return distance(cand[p[0]], cand[p[1]]); }));
       if (score > bestScore) { bestScore = score; best = cand; }
     }

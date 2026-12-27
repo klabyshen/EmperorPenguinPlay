@@ -5,7 +5,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var Game = EPP.Game, Store = EPP.Storage, COLORS = EPP.Puzzles.COLORS;
   var t = EPP.I18n.t;
-  var SIZES = [6, 7, 8, 9, 10];
+  var SIZES = [6, 7, 8, 9, 10, 11, 12];
 
   var settings = Store.loadSettings();
   var game = null, hint = null, cells = [], focusCell = 0, loading = false, pointer = null;
@@ -38,6 +38,7 @@
       input.checked = it[0] === value;
       input.addEventListener('change', function () { onChange(it[0]); });
       span.textContent = it[1];
+      if (it[2]) input.setAttribute('aria-label', it[2]);
       label.append(input, span);
       host.append(label);
     });
@@ -55,6 +56,17 @@
 
   /* ---------- Tahta ---------- */
 
+  // Bölge sınırları karelerin üstünde tek bir çizim: birleşme yerlerinde açık köşe kalamaz.
+  function regionBorders(n, regions) {
+    var d = '';
+    for (var i = 0; i < n * n; i++) {
+      var r = Math.floor(i / n), c = i % n;
+      if (c && regions[i] !== regions[i - 1]) d += 'M' + c + ' ' + r + 'v1';
+      if (r && regions[i] !== regions[i - n]) d += 'M' + c + ' ' + r + 'h1';
+    }
+    return '<svg class="borders" viewBox="0 0 ' + n + ' ' + n + '" preserveAspectRatio="none" aria-hidden="true"><path d="' + d + '"/></svg>';
+  }
+
   function buildBoard() {
     var n = game.n, regions = game.puzzle.regions, board = $('board');
     board.innerHTML = '';
@@ -71,10 +83,7 @@
         el.setAttribute('role', 'gridcell');
         el.style.setProperty('--c', COLORS[game.puzzle.colors[regions[i]]]);
         el.style.setProperty('--r', r);
-        el.dataset.edges = [
-          r === 0 ? 'first-row' : regions[i - n] !== regions[i] ? 'edge-top' : '',
-          c === 0 ? 'first-col' : regions[i - 1] !== regions[i] ? 'edge-left' : ''
-        ].join(' ');
+        el.dataset.edges = (r ? '' : 'first-row ') + (c ? '' : 'first-col');
         el.innerHTML = '<svg class="x" aria-hidden="true"><use href="#i-cross"/></svg>' +
           '<svg class="piece" aria-hidden="true"><use href="#i-penguin"/></svg>';
         row.append(el);
@@ -82,6 +91,7 @@
       }
       board.append(row);
     }
+    board.insertAdjacentHTML('beforeend', regionBorders(n, regions));
     focusCell = 0;
   }
 
@@ -126,38 +136,57 @@
     $('redo').disabled = loading || game.done || !game.redoStack.length;
     $('clear').disabled = loading || !game.hasProgress();
     $('hint').disabled = loading || game.done;
+    renderPanel();
   }
 
-  /* ---------- Mesaj kartı (ipucu ve sonuç) ---------- */
+  /* ---------- Yan panel: "Yeni oyun" ve "İpucu" sekmeleri ---------- */
 
-  // describe() her çizimde yeniden çağrılır; böylece dil değişince kart da çevrilir.
-  var message = null;
+  // İpucu sekmesi ilk ipucuyla eklenir ve oyun bitene kadar kalır; oyun bitince yerini sonuç alır.
+  // describe() her çizimde yeniden çağrılır; böylece dil değişince metin de çevrilir.
+  var message = null, tab = 'new';
 
-  function renderMessage() {
-    $('message').hidden = !message;
-    if (!message) return;
-    var m = message.describe();
+  function idleMessage() {
+    return { title: t('idleTitle'), text: t('idleText'), action: t('askHint') };
+  }
+
+  function renderPanel() {
+    var hasSide = !!game && (game.hints > 0 || game.done);
+    if (!hasSide) tab = 'new';
+    $('tabSide').hidden = !hasSide;
+    $('tabSide').textContent = t(game && game.done ? 'result' : 'hint');
+    $('tabNew').setAttribute('aria-selected', tab === 'new');
+    $('tabSide').setAttribute('aria-selected', tab === 'side');
+    $('panel').dataset.tab = tab;
+    var m = message ? message.describe() : idleMessage();
     $('messageTitle').textContent = m.title;
     $('messageText').textContent = m.text;
     $('messageAction').textContent = m.action;
-    $('messageClose').hidden = !message.closable;
+    $('messageClose').hidden = !message || !message.closable;
+  }
+
+  function selectTab(name) {
+    tab = name;
+    renderPanel();
   }
 
   function showMessage(describe, action, closable) {
     message = { describe: describe, action: action, closable: closable };
-    renderMessage();
-    // Mobilde kart tahtanın altında kalır; görünür olmasını sağla.
-    $('message').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    selectTab('side');
+    $('messageBody').scrollTop = 0;
+    // Bilgisayarda sayfa hiç kaymaz. Telefonda panel tahtanın altında kaldığı için, görünmüyorsa ona gidilir.
+    if (window.matchMedia('(max-width: 760px)').matches) $('panel').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
   function closeMessage() {
+    if (message) tab = 'new';
     hint = null;
     message = null;
-    renderMessage();
+    renderPanel();
   }
 
   function showHint() {
-    if (!game || game.done || loading || hint) return;
+    if (!game || game.done || loading) return;
+    if (hint) { selectTab('side'); return; }
     var h = hint = EPP.Hints.find(game);
     if (!h) return;
     game.hints++;
@@ -173,9 +202,10 @@
   function showResult(result) {
     showMessage(function () {
       var text = t('winText', { size: sizeName(game.n), level: t('level' + game.puzzle.level), time: formatTime(game.elapsed) });
-      if (result) {
+      if (game.hints) text += t('winHinted');
+      else if (result) {
         if (result.isBest && !result.first) text += t('winBest');
-        else if (!result.isBest && result.best !== null) text += t('winCompare', { best: formatTime(result.best) });
+        else if (!result.isBest) text += t('winCompare', { best: formatTime(result.best) });
       }
       return { title: t('winTitle'), text: text, action: t('oneMore') };
     }, startNewGame, false);
@@ -367,11 +397,11 @@
     document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.dataset.i18n); });
     document.querySelectorAll('[data-i18n-label]').forEach(function (el) { el.setAttribute('aria-label', t(el.dataset.i18nLabel)); });
     buildSeg($('langSeg'), 'lang', [['tr', 'TR'], ['en', 'EN']], lang, function (v) { change('lang', v); setLanguage(v); $('langSeg').querySelector(':checked').focus(); });
-    buildSeg($('sizeSeg'), 'size', SIZES.map(function (n) { return [n, sizeName(n)]; }), settings.size, function (v) { change('size', v); });
+    buildSeg($('sizeSeg'), 'size', SIZES.map(function (n) { return [n, String(n), sizeName(n)]; }), settings.size, function (v) { change('size', v); });
     buildSeg($('levelSeg'), 'level', levelItems(), settings.level, function (v) { change('level', v); });
     buildSeg($('themeSeg'), 'theme', [['auto', t('themeAuto')], ['light', t('themeLight')], ['dark', t('themeDark')]], settings.theme, function (v) { change('theme', v); });
     $('levelNote').textContent = t('levelNote' + settings.level);
-    renderMessage();
+    renderPanel();
     render();
   }
 
@@ -393,7 +423,9 @@
   $('redo').addEventListener('click', function () { act(function () { return game.redo(); }); });
   $('clear').addEventListener('click', function () { act(function () { return game.clear(); }); });
   $('hint').addEventListener('click', showHint);
-  $('messageAction').addEventListener('click', function () { if (message) message.action(); });
+  $('messageAction').addEventListener('click', function () { if (message) message.action(); else showHint(); });
+  $('tabNew').addEventListener('click', function () { selectTab('new'); });
+  $('tabSide').addEventListener('click', function () { selectTab('side'); });
   $('messageClose').addEventListener('click', function () { closeMessage(); render(); });
 
   var board = $('board');

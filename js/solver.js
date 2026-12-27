@@ -1,6 +1,6 @@
 /*
  * İki ayrı çözücü:
- *  - findSolutions: geri izlemeli arama. Çözümün tek olduğunu doğrular.
+ *  - findSolutions: geri izlemeli arama (bit maskeleriyle). Çözümün tek olduğunu doğrular.
  *  - nextStep / rate: insan gibi mantık yürüten çözücü. Zorluğu ve ipuçlarını üretir.
  *
  * Teknikler ve seviyeleri (tahta boyutundan bağımsız):
@@ -13,24 +13,51 @@ EPP.defs.solver = function (EPP) {
 
   var ROW = 0, COL = 1, REG = 2;
 
+  function popcount(x) {
+    var c = 0;
+    while (x) { x &= x - 1; c++; }
+    return c;
+  }
+
+  // En az seçeneği kalan satır ya da bölgeden dallanır; büyük tahtalarda arama ağacı çok küçülür.
+  // Satırlar bit maskesidir: open[r] içindeki c. bit, (r, c) karesinin hâlâ boş olduğunu söyler.
   function findSolutions(n, regions, limit) {
-    var out = [], cols = new Array(n);
-    function go(r, usedCols, usedRegs, prev) {
-      if (r === n) {
-        out.push(cols.slice());
-        return;
+    var out = [], cols = new Array(n), inRow = [], g, r, c;
+    for (g = 0; g < n; g++) inRow.push(new Array(n).fill(0));
+    for (c = 0; c < n * n; c++) inRow[regions[c]][Math.floor(c / n)] |= 1 << (c % n);
+
+    function go(open, rowsDone, regsDone, placed) {
+      if (placed === n) { out.push(cols.slice()); return; }
+      var best = 99, bestRow = -1, bestReg = -1, r, g, k;
+      for (r = 0; r < n; r++) {
+        if (rowsDone & (1 << r)) continue;
+        k = popcount(open[r]);
+        if (k < best) { best = k; bestRow = r; }
       }
-      for (var c = 0; c < n; c++) {
-        if (usedCols & (1 << c)) continue;
-        if (r > 0 && Math.abs(c - prev) < 2) continue;
-        var g = 1 << regions[r * n + c];
-        if (usedRegs & g) continue;
-        cols[r] = c;
-        go(r + 1, usedCols | (1 << c), usedRegs | g, c);
-        if (out.length >= limit) return;
+      for (g = 0; g < n && best; g++) {
+        if (regsDone & (1 << g)) continue;
+        for (r = 0, k = 0; r < n && k < best; r++) k += popcount(open[r] & inRow[g][r]);
+        if (k < best) { best = k; bestRow = -1; bestReg = g; }
+      }
+      if (!best) return;
+      for (r = 0; r < n; r++) {
+        if (bestRow >= 0 && r !== bestRow) continue;
+        var m = bestRow >= 0 ? open[r] : open[r] & inRow[bestReg][r];
+        while (m) {
+          var bit = m & -m;
+          m ^= bit;
+          cols[r] = 31 - Math.clz32(bit);
+          g = regions[r * n + cols[r]];
+          var next = new Array(n);
+          for (k = 0; k < n; k++) next[k] = k === r ? 0 : open[k] & ~(bit | inRow[g][k]);
+          if (r > 0) next[r - 1] &= ~(bit << 1 | bit >> 1);
+          if (r < n - 1) next[r + 1] &= ~(bit << 1 | bit >> 1);
+          go(next, rowsDone | (1 << r), regsDone | (1 << g), placed + 1);
+          if (out.length >= limit) return;
+        }
       }
     }
-    go(0, 0, 0, -9);
+    go(new Array(n).fill((1 << n) - 1), 0, 0, 0);
     return out;
   }
 
@@ -94,12 +121,6 @@ EPP.defs.solver = function (EPP) {
       if (c.length === 1) return { tech: 'single', level: 1, place: c[0], elim: [], units: [order[i]] };
     }
     return null;
-  }
-
-  function popcount(x) {
-    var c = 0;
-    while (x) { x &= x - 1; c++; }
-    return c;
   }
 
   // k adet A birimi yalnızca k adet B birimine sığıyorsa, o B birimlerinde başka penguen olamaz.
